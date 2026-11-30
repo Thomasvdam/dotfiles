@@ -10,7 +10,6 @@
 [core]
     excludesfile = ~/.gitignore
     editor = vim
-    pager = delta
 [alias]
     logd = log --exclude='refs/t3/*' --all --pretty=format:'%C(yellow)%h %Cblue%>(12)%ad %Cgreen%<(7)%aN%Cred%d %Creset%s' --date=format:'%a %b %d'
     glog = log --exclude='refs/t3/*' --all --decorate --oneline --graph
@@ -22,7 +21,5 @@
 [commit]
     gpgsign = true
 {{ end }}
-[interactive]
-    diffFilter = delta --color-only --features=interactive
 [rebase]
     autoSquash = true

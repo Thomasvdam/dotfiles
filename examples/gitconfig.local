@@ -11,3 +11,9 @@
 # On macOS, after installing Git's osxkeychain helper:
 # [credential]
 #     helper = osxkeychain
+
+# Optional on machines with Delta installed:
+# [core]
+#     pager = delta
+# [interactive]
+#     diffFilter = delta --color-only --features=interactive

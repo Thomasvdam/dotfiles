@@ -15,7 +15,7 @@ Chezmoi reads the `home/` directory (selected by `.chezmoiroot`). Its `dot_` fil
    chezmoi apply --interactive
    ```
 
-3. Create `~/.gitconfig.local` with your identity, signing key, and credential helper. See [the example](examples/gitconfig.local). Keep this file private and out of Git. On Mac, the shared config enables commit signing and Delta; install and configure both before relying on those settings.
+3. Create `~/.gitconfig.local` with your identity, signing key, and credential helper. See [the example](examples/gitconfig.local). Keep this file private and out of Git. The shared Mac config enables commit signing, so configure your signing key before committing.
 4. Optionally install [Homebrew](https://brew.sh/) and the curated Mac packages. Review the list before running it:
 
    ```sh
@@ -81,7 +81,7 @@ chezmoi update
 
 ## Machine-specific settings
 
-- `~/.gitconfig.local` holds Git identity, signing key, and credential helper. The shared `.gitconfig` includes it.
+- `~/.gitconfig.local` holds Git identity, signing key, and credential helper. The shared `.gitconfig` includes it. To use Delta after installing it, enable the optional pager and interactive diff settings in [the example](examples/gitconfig.local). On machines previously using the shared Delta settings, add those lines locally to keep using Delta.
 - `~/.config/dotfiles/local.sh` is an optional, untracked shell hook sourced on owned machines. Keep it compatible with Bash and Zsh. The older `~/.zshlocals` hook still works in Zsh during migration.
 - The local `role` is `workstation` or `server`; the OS comes from chezmoi. Mac workstation-only files are selected by `.chezmoiignore`. For machine-specific nonsecret files that should travel through Git, add a narrowly scoped chezmoi template or ignore rule rather than hardcoding a home path into shared config. The role is stored locally in `~/.config/chezmoi/chezmoi.toml` under `[data]`. Edit that value, review `chezmoi diff`, then run `chezmoi apply` to change roles. Chezmoi does not delete files that become ignored; remove old Mac GUI config manually if you switch an existing workstation to `server`.
 
