@@ -51,9 +51,17 @@ Zsh loads `zsh-autosuggestions` when the Homebrew package is installed. It offer
    "$repo/packages/linux/install-apt.sh"
    ```
 
-   Other distributions need their own package list. A Linux `workstation` adds Go and Graphviz to this list; `server` keeps the smaller base. Shell startup checks for optional programs, so installing this list is not required for a usable shell.
+   Other distributions need their own package list. A Linux `workstation` adds Neovim and the C build tools to this list; `server` keeps the smaller base. Shell startup checks for optional programs, so installing this list is not required for a usable shell.
 
 The managed `~/.bashrc` loads the shared aliases and functions. Zsh is also supported if you choose it as your interactive shell. On Ubuntu, install the listed `fd-find` package and the shell aliases `fd` to its `fdfind` executable. This setup does not change your login shell or provision the VPS.
+
+## LazyVim on development machines
+
+Choose the `workstation` role on a development Mac or Linux machine. Chezmoi manages `~/.config/nvim/init.lua`, and the workstation package list includes Neovim. Choose `server` on the Time Machine Raspberry Pi to skip both.
+
+After the package step, launch `nvim` with network access. The first launch downloads lazy.nvim, LazyVim, and its default plugins. Run `:LazyHealth` to check the setup.
+
+LazyVim requires Neovim 0.11.2 or newer with LuaJIT, and its syntax parsers use the Tree-sitter CLI and a C compiler. The Mac Brewfile includes the CLI. On Debian/Ubuntu, check `nvim --version` after the apt step. If your release ships an older version, install a compatible [upstream Neovim build](https://github.com/neovim/neovim/releases). Install the [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) if `tree-sitter --version` is unavailable.
 
 ## Tools installed outside package managers
 

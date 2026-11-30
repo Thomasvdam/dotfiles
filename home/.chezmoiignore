@@ -1,4 +1,7 @@
 {{- $role := index . "role" | default (ternary "workstation" "server" (eq .chezmoi.os "darwin")) -}}
+{{- if ne $role "workstation" }}
+.config/nvim
+{{- end }}
 {{- if or (ne .chezmoi.os "darwin") (ne $role "workstation") }}
 .hammerspoon
 .config/ghostty

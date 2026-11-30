@@ -9,3 +9,7 @@ ripgrep
 fzf
 bat
 fd-find
+{{ if eq $role "workstation" -}}
+neovim
+build-essential
+{{ end -}}
