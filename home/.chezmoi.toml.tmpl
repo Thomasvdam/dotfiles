@@ -1,4 +1,6 @@
 {{- $choices := list "workstation" "server" -}}
 {{- $role := promptChoiceOnce . "role" "What kind of personal machine is this?" $choices -}}
+{{- $gh_token_wrapper := index . "gh_token_wrapper" | default false -}}
 [data]
     role = {{ $role | quote }}
+    gh_token_wrapper = {{ $gh_token_wrapper }}

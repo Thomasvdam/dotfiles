@@ -1,0 +1,130 @@
+#!/bin/zsh
+
+# Select the GitHub token for the repository owner before invoking the real gh.
+# This file is intentionally opt-in through .chezmoiignore; it is not a general
+# replacement for gh on every machine.
+
+set -u
+
+die() {
+    print -u2 -- "gh wrapper: $*"
+    exit 2
+}
+
+[[ -x /opt/homebrew/bin/gh ]] || die "could not find the real /opt/homebrew/bin/gh executable"
+
+typeset target_host=""
+typeset target_owner=""
+
+parse_target() {
+    local value="$1"
+    local default_host="${GH_HOST:-github.com}"
+    local host=""
+    local path=""
+    local owner=""
+
+    value="${value%%\?*}"
+    value="${value%%\#*}"
+    value="${value%.git}"
+
+    if [[ "$value" == */*/* ]]; then
+        host="${value%%/*}"
+        path="${value#*/}"
+    elif [[ "$value" == */* ]]; then
+        host="$default_host"
+        path="$value"
+    else
+        die "cannot determine a GitHub repository target"
+    fi
+
+    host="${host:l}"
+    [[ "$host" == "github.com" ]] || die "repository host is not github.com; refusing to use saved authentication"
+
+    owner="${path%%/*}"
+    [[ -n "$owner" && "$owner" != "$path" ]] || die "cannot determine a GitHub owner"
+
+    target_host="$host"
+    [[ "$owner" =~ '^[A-Za-z0-9][A-Za-z0-9_-]*$' ]] || die "invalid GitHub owner"
+    target_owner="${owner:l}"
+}
+
+set_target() {
+    local value="$1"
+    local saved_host="$target_host"
+    local saved_owner="$target_owner"
+
+    parse_target "$value"
+    if [[ -n "$saved_owner" && ( "$saved_host" != "$target_host" || "$saved_owner" != "$target_owner" ) ]]; then
+        die "multiple repository targets resolve to different owners; pass one explicit --repo/-R target"
+    fi
+}
+
+typeset -a argv
+argv=("$@")
+[[ "${argv[1]:-}" != "auth" ]] || die "gh auth commands are disabled; use the macOS Keychain item instead"
+typeset gh_host="${GH_HOST:-github.com}"
+[[ "${gh_host:l}" == "github.com" ]] || die "GH_HOST must be github.com; refusing to use saved authentication"
+
+typeset explicit_repo=""
+typeset explicit_repo_seen=0
+typeset value=""
+integer i=1
+while (( i <= $# )); do
+    case "${argv[i]}" in
+        --repo=*)
+            value="${argv[i]#--repo=}"
+            [[ -n "$value" ]] || die "--repo needs OWNER/REPO"
+            if (( explicit_repo_seen )) && [[ "$explicit_repo" != "$value" ]]; then
+                die "multiple --repo/-R targets were supplied"
+            fi
+            explicit_repo="$value"
+            explicit_repo_seen=1
+            ;;
+        --repo|-R)
+            (( ++i <= $# )) || die "${argv[i-1]} needs OWNER/REPO"
+            value="${argv[i]}"
+            [[ -n "$value" && "$value" != -* ]] || die "${argv[i-1]} needs OWNER/REPO"
+            if (( explicit_repo_seen )) && [[ "$explicit_repo" != "$value" ]]; then
+                die "multiple --repo/-R targets were supplied"
+            fi
+            explicit_repo="$value"
+            explicit_repo_seen=1
+            ;;
+    esac
+    (( i++ ))
+done
+
+if (( explicit_repo_seen )); then
+    unset GH_REPO
+    set_target "$explicit_repo"
+elif [[ -n "${GH_REPO:-}" ]]; then
+    set_target "$GH_REPO"
+else
+    typeset -a origin_urls
+    origin_urls=("${(@f)$(git remote get-url --all origin 2>/dev/null || true)}")
+    (( ${#origin_urls} )) || die "could not determine the GitHub repository owner; pass --repo/-R or set GH_REPO"
+    for value in "${origin_urls[@]}"; do
+        [[ -n "$value" ]] || continue
+        if [[ "$value" =~ '^https?://([^/]+)/(.+)$' ]]; then
+            set_target "${match[1]}/${match[2]}"
+        elif [[ "$value" =~ '^ssh://[^@/]+@([^/:]+)(:[0-9]+)?/(.+)$' ]]; then
+            set_target "${match[1]}/${match[3]}"
+        elif [[ "$value" =~ '^git@([^:]+):(.+)$' ]]; then
+            set_target "${match[1]}/${match[2]}"
+        else
+            die "unsupported origin; refusing to use saved authentication"
+        fi
+    done
+fi
+
+[[ -n "$target_owner" ]] || die "could not determine the GitHub repository owner; refusing to use saved authentication"
+
+typeset service="github-token-${target_owner}"
+typeset token=""
+token="$(/usr/bin/security find-generic-password -a "$USER" -s "$service" -w 2>/dev/null)" || die "no Keychain token found for $target_owner (service '$service')"
+[[ -n "$token" ]] || die "Keychain returned an empty token for $target_owner"
+
+# GH_TOKEN is intentionally scoped to this one child process and is never
+# printed. An existing GH_TOKEN cannot bypass owner selection or Keychain use.
+export GH_TOKEN="$token"
+exec /opt/homebrew/bin/gh "${argv[@]}"

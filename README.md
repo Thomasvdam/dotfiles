@@ -32,6 +32,37 @@ After installing LuLu, open it from Applications and follow its prompts to appro
 
 Zsh loads `zsh-autosuggestions` when the Homebrew package is installed. It offers a dimmed match from command history as you type; press Right Arrow at the end of the line to accept it. Install it with the Mac package list above, or run `brew install zsh-autosuggestions` on an existing machine.
 
+### Optional owner-scoped GitHub CLI on the Mac mini
+
+The `gh` wrapper is deliberately disabled by default. Enable it only in the Mac mini's `personal` account; do not enable it for `desky`, the admin account, or a generic `workstation` role. In that account, add this data value to `~/.config/chezmoi/chezmoi.toml` under the existing `[data]` table:
+
+```toml
+gh_token_wrapper = true
+```
+
+Then review and apply the opt-in change, and start a new shell so the wrapper wins over Homebrew's `gh`:
+
+```sh
+chezmoi diff
+chezmoi apply
+type -a gh
+```
+
+Create one generic-password item in your login Keychain for each GitHub user or organization you want to use. Set the account to your macOS username, set the service to `github-token-<owner>` using the lowercase GitHub owner, and paste the corresponding fine-grained PAT in the password field.
+
+| GitHub owner | Keychain service |
+| --- | --- |
+| `MyUsername` | `github-token-myusername` |
+| `Example-Org` | `github-token-example-org` |
+
+Add a Keychain item to enable a new owner. To remove an owner, delete its item and revoke the PAT on GitHub if you no longer need it. Rename any entries created from the earlier example to use lowercase owner names. Limit each token to the selected repositories and permissions it needs. Keep tokens out of the repo and chezmoi configuration.
+
+The wrapper selects the owner from `--repo`/`-R`, then `GH_REPO`, then the checkout's `origin`. Explicit targets use `OWNER/REPO` or `github.com/OWNER/REPO`. The origin can be an HTTPS or SSH GitHub remote. The wrapper supplies the token to `/opt/homebrew/bin/gh` through `GH_TOKEN` for that invocation. Missing Keychain entries, non-GitHub hosts, and conflicting targets fail without using a saved login. Use `/opt/homebrew/bin/gh` directly for `gh auth` commands. HTTPS Git operations use your configured Git credential helper.
+
+Changing `gh_token_wrapper` back to `false` makes chezmoi empty the activation marker, so a fresh apply does not deploy the wrapper and a previously deployed wrapper is no longer on `PATH`. The inactive cached wrapper may remain in the dedicated directory; it does not change the rest of `~/.local/bin` ordering.
+
+The wrapper is intended for repository-scoped commands such as `gh issue`, `gh pr`, and `gh api`. It requires an owner from `--repo`/`-R`, `GH_REPO`, or the current checkout's `origin`, so commands without a repository context (for example `gh auth`, which is disabled, or account-wide commands) fail closed. It does not inspect arbitrary URL arguments.
+
 ## Fresh owned Linux server
 
 1. Install chezmoi using its [binary installer](https://www.chezmoi.io/install/) or your distribution's package manager. Choose `server` when prompted, then inspect as above:

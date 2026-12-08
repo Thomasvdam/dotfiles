@@ -15,6 +15,11 @@ fi
 if [ "$(uname -s)" = Darwin ] && [ -d /opt/homebrew/bin ]; then
     export PATH="/opt/homebrew/bin:$PATH"
 fi
+# The owner-selecting gh wrapper is opt-in and ignored by chezmoi everywhere
+# else. Add only its dedicated directory after Homebrew when enabled.
+if [ "$(uname -s)" = Darwin ] && [ -s "$HOME/.config/dotfiles/gh-wrapper-enabled" ] && [ -x "$HOME/.config/dotfiles/bin/gh" ]; then
+    export PATH="$HOME/.config/dotfiles/bin:$PATH"
+fi
 if [ -d "$VOLTA_HOME/bin" ]; then
     export PATH="$VOLTA_HOME/bin:$PATH"
 fi

@@ -10,6 +10,9 @@ export GOPATH="$HOME/.go"
 if [ -d "$HOME/.local/bin" ]; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
+if [ "$(uname -s)" = Darwin ] && [ -s "$HOME/.config/dotfiles/gh-wrapper-enabled" ] && [ -x "$HOME/.config/dotfiles/bin/gh" ]; then
+    export PATH="$HOME/.config/dotfiles/bin:$PATH"
+fi
 if [ -d "$HOME/.bun/bin" ]; then
     export PATH="$HOME/.bun/bin:$PATH"
 fi
