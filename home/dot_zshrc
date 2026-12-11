@@ -44,7 +44,8 @@ fi
 . "$dotfiles_shell/zsh-options.zsh"
 . "$dotfiles_shell/completions.zsh"
 
-if [ -t 1 ] && command -v starship >/dev/null 2>&1; then
+# Reinitializing Starship when re-sourcing this file can wrap its own ZLE hook.
+if [ -t 1 ] && (( ! ${+functions[prompt_starship_precmd]} )) && command -v starship >/dev/null 2>&1; then
     eval "$(starship init zsh)"
 fi
 if [ -t 0 ] && command -v fzf >/dev/null 2>&1; then
