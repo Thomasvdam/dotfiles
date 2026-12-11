@@ -1,10 +1,11 @@
 # Setup GPG
 
-To avoid having to download the GPG suite which prompts for signing up every occasion we install GPG through homebrew and set it up ourselves. This includes setting an ENV variable as well as downloading and configuring one extra dependency to handle the pint entry. Why this doesn't work out of the box I don't know.
+On macOS workstations, install `gnupg` and `pinentry-mac` from the Homebrew package list. Chezmoi manages `~/.gnupg/gpg-agent.conf` and sets `pinentry-program` to `/opt/homebrew/bin/pinentry-mac`. Review `chezmoi diff ~/.gnupg/gpg-agent.conf` before applying if you already have local agent settings.
+
+After applying the config, restart any running GPG agent so it picks up the change:
 
 ```sh
-echo "pinentry-program $(which pinentry-mac)" >> ~/.gnupg/gpg-agent.conf
-killall gpg-agent
+gpgconf --kill gpg-agent
 ```
 
 ## Key Setup
