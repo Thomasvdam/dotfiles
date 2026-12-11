@@ -10,6 +10,7 @@
 {{- $gh_token_wrapper := index . "gh_token_wrapper" | default false -}}
 {{- if or (ne .chezmoi.os "darwin") (not $gh_token_wrapper) }}
 .config/dotfiles/bin/gh
+.config/dotfiles/bin/git-credential-github-owner
 {{- end }}
 {{- if ne .chezmoi.os "darwin" }}
 .config/dotfiles/gh-wrapper-enabled

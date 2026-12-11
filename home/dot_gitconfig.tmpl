@@ -1,6 +1,12 @@
 # Identity, signing key, and credential helper belong in ~/.gitconfig.local.
 [include]
     path = ~/.gitconfig.local
+{{ if and (eq .chezmoi.os "darwin") (index . "gh_token_wrapper") -}}
+[credential "https://github.com"]
+    useHttpPath = true
+    helper =
+    helper = "!\"$HOME/.config/dotfiles/bin/git-credential-github-owner\""
+{{ end -}}
 [hub]
     protocol = https
 [color]
