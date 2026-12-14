@@ -1,4 +1,4 @@
-# Shared by personal Bash/Zsh and the opt-in remote Bash session.
+# Shared by personal Bash and Zsh shells.
 alias vi='vim'
 alias l='ls -lhF'
 alias la='ls -lhaF'

@@ -1,4 +1,4 @@
-# Personal machines only. Keep the remote shell free of tool dependencies.
+# Use the platform native colorized ls option when available.
 if ls --color >/dev/null 2>&1; then
     alias ls='command ls --color'
 elif [ "$(uname -s)" = Darwin ]; then

@@ -1,4 +1,4 @@
-# Personal shell; rssh uses only the portable files below.
+# Personal Zsh shell.
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export EDITOR=vi
 export LESS=-FRX
@@ -72,9 +72,6 @@ if [ -f "$HOME/.zshlocals" ]; then
 fi
 if [ -f "$HOME/.config/dotfiles/local.sh" ]; then
     . "$HOME/.config/dotfiles/local.sh"
-fi
-if [ "${TERM_PROGRAM:-}" = ghostty ] && [ -t 1 ]; then
-    . "$dotfiles_shell/ghostty.zsh"
 fi
 
 # Load after other shell integrations so its widgets wrap the final bindings.

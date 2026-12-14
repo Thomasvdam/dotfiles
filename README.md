@@ -126,20 +126,7 @@ chezmoi update
 - `~/.config/dotfiles/local.sh` is an optional, untracked shell hook sourced on owned machines. Keep it compatible with Bash and Zsh. The older `~/.zshlocals` hook still works in Zsh during migration.
 - The local `role` is `workstation` or `server`; the OS comes from chezmoi. Mac workstation-only files are selected by `.chezmoiignore`. For machine-specific nonsecret files that should travel through Git, add a narrowly scoped chezmoi template or ignore rule rather than hardcoding a home path into shared config. The role is stored locally in `~/.config/chezmoi/chezmoi.toml` under `[data]`. Edit that value, review `chezmoi diff`, then run `chezmoi apply` to change roles. Chezmoi does not delete files that become ignored; remove old Mac GUI config manually if you switch an existing workstation to `server`.
 
-The portable shell subset is in `home/dot_config/dotfiles/shell/aliases.sh` and `functions.sh`. Personal-only tool aliases and Mac-specific commands are in adjacent files. `home/dot_zshrc` and `home/dot_bashrc` load them on owned machines. Chezmoi renders the same portable files into one standalone remote Bash rc.
-
-## Shared/work servers
-
-After applying on your local Mac or Linux workstation, run:
-
-```sh
-rssh some-host
-rssh -J jump-host -p 2222 some-host
-```
-
-Put SSH connection options before the host; the host must be last. `rssh` uses your ordinary SSH configuration and authentication. It writes the rendered Bash rc into a new temporary directory on the server (`mktemp -d` under `$TMPDIR` or `/tmp`) on each invocation, then opens an interactive Bash session with `bash --rcfile ... -i`. That file attempts to source the usual login profiles (`/etc/profile`, then the first readable of `~/.bash_profile`, `~/.bash_login`, and `~/.profile`) before the portable aliases and functions. The temporary directory is removed when the session exits. The remote side needs Bash and common core utilities. No root, Git, chezmoi, Homebrew, or other personal tooling is required there.
-
-The upload is private to your remote account and is only loaded by `rssh`. It does not edit `.bashrc`, `.profile`, `.zshrc`, or any other login file. `ssh some-host` remains a normal session. `rssh` does not forward a remote command or support SSH modes that disable an interactive shell.
+The shared shell files live in `home/dot_config/dotfiles/shell`. `home/dot_zshrc` and `home/dot_bashrc` load them on owned machines.
 
 TODO:
 - Check other existing dotfiles/config files

@@ -1,4 +1,4 @@
-# Personal Bash shell. rssh uses its own rc and does not load this file.
+# Personal Bash shell.
 case $- in *i*) ;; *) return ;; esac
 
 export EDITOR=vi

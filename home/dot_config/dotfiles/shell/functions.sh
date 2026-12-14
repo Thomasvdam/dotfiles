@@ -1,4 +1,4 @@
-# Shared by personal Bash/Zsh and the opt-in remote Bash session.
+# Shared by personal Bash and Zsh shells.
 mkdird() {
     if [ "$#" -ne 1 ]; then
         printf 'Usage: mkdird DIRECTORY\n' >&2
