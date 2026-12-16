@@ -16,8 +16,8 @@ brew "gnupg"
 brew "pinentry-mac"
 {{ if eq $role "workstation" -}}
 brew "neovim"
-{{- if not (index . "management" | default false) }}
 brew "tree-sitter-cli"
+{{- if not (index . "management" | default false) }}
 brew "biome"
 brew "go"
 brew "graphviz"

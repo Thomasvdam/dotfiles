@@ -26,7 +26,7 @@ Chezmoi reads the `home/` directory (selected by `.chezmoiroot`). Its `dot_` fil
 
 5. Optionally run `macos/set-defaults.sh` from the repository root (the parent of `chezmoi source-path`) after reviewing its system changes. Install your preferred font separately if Ghostty cannot find `JetBrainsMono NF`.
 
-Mac workstations default to development. For a management Mac, set `management = true` under `[data]` in `~/.config/chezmoi/chezmoi.toml` alongside `role = "workstation"`. Review `chezmoi diff` and apply the changes. This keeps Neovim and the GUI apps, omits Go, Biome, Graphviz and tree-sitter-cli from the Brewfile, and skips Volta, Go, Bun, Cargo and Google Cloud SDK startup in the managed shells. Open a fresh login session to avoid inherited paths. Installed tools are left in place.
+Mac workstations default to development. For a management Mac, set `management = true` under `[data]` in `~/.config/chezmoi/chezmoi.toml` alongside `role = "workstation"`. Review `chezmoi diff` and apply the changes. This keeps Neovim, tree-sitter-cli and the GUI apps, omits Go, Biome and Graphviz from the Brewfile, and skips Volta, Go, Bun, Cargo and Google Cloud SDK startup in the managed shells. Open a fresh login session to avoid inherited paths. Installed tools are left in place.
 
 The workstation list includes GUI casks; a Mac with the `server` role gets only the common command-line packages and no Ghostty or Hammerspoon config. For apps with their own updater, the casks are a convenient first install and the app owns subsequent updates. `--no-upgrade` prevents `brew bundle` from upgrading already installed packages. Starship, Bun, Codex, and Claude Code use the publisher installers described below. Zoxide and Delta stay in Homebrew on macOS. Open a new shell after applying. Package installation and macOS defaults are never automatic during `chezmoi apply` or `chezmoi update`.
 
@@ -96,7 +96,7 @@ Choose the `workstation` role on a development Mac or Linux machine. Chezmoi man
 
 After the package step, launch `nvim` with network access. The first launch downloads lazy.nvim, LazyVim, and its default plugins. Run `:LazyHealth` to check the setup.
 
-LazyVim requires Neovim 0.11.2 or newer with LuaJIT, and its syntax parsers use the Tree-sitter CLI and a C compiler. The development Mac Brewfile includes the CLI. Management Macs may need it separately to build new parsers. On Debian/Ubuntu, check `nvim --version` after the apt step. If your release ships an older version, install a compatible [upstream Neovim build](https://github.com/neovim/neovim/releases). Install the [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) if `tree-sitter --version` is unavailable.
+LazyVim requires Neovim 0.11.2 or newer with LuaJIT, and its syntax parsers use the Tree-sitter CLI and a C compiler. Both development and management Mac Brewfiles include the CLI. On Debian/Ubuntu, check `nvim --version` after the apt step. If your release ships an older version, install a compatible [upstream Neovim build](https://github.com/neovim/neovim/releases). Install the [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) if `tree-sitter --version` is unavailable.
 
 ## Tools installed outside package managers
 
