@@ -26,6 +26,8 @@ Chezmoi reads the `home/` directory (selected by `.chezmoiroot`). Its `dot_` fil
 
 5. Optionally run `macos/set-defaults.sh` from the repository root (the parent of `chezmoi source-path`) after reviewing its system changes. Install your preferred font separately if Ghostty cannot find `JetBrainsMono NF`.
 
+Mac workstations default to development. For a management Mac, set `management = true` under `[data]` in `~/.config/chezmoi/chezmoi.toml` alongside `role = "workstation"`. Review `chezmoi diff` and apply the changes. This keeps Neovim and the GUI apps, omits Go, Biome, Graphviz and tree-sitter-cli from the Brewfile, and skips Volta, Go, Bun, Cargo and Google Cloud SDK startup in the managed shells. Open a fresh login session to avoid inherited paths. Installed tools are left in place.
+
 The workstation list includes GUI casks; a Mac with the `server` role gets only the common command-line packages and no Ghostty or Hammerspoon config. For apps with their own updater, the casks are a convenient first install and the app owns subsequent updates. `--no-upgrade` prevents `brew bundle` from upgrading already installed packages. Starship, Bun, Codex, and Claude Code use the publisher installers described below. Zoxide and Delta stay in Homebrew on macOS. Open a new shell after applying. Package installation and macOS defaults are never automatic during `chezmoi apply` or `chezmoi update`.
 
 After installing LuLu, open it from Applications and follow its prompts to approve the System Extension and Network Filter in macOS System Settings. The cask places the app in Applications, but macOS requires these approvals before its firewall can run.
@@ -94,7 +96,7 @@ Choose the `workstation` role on a development Mac or Linux machine. Chezmoi man
 
 After the package step, launch `nvim` with network access. The first launch downloads lazy.nvim, LazyVim, and its default plugins. Run `:LazyHealth` to check the setup.
 
-LazyVim requires Neovim 0.11.2 or newer with LuaJIT, and its syntax parsers use the Tree-sitter CLI and a C compiler. The Mac Brewfile includes the CLI. On Debian/Ubuntu, check `nvim --version` after the apt step. If your release ships an older version, install a compatible [upstream Neovim build](https://github.com/neovim/neovim/releases). Install the [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) if `tree-sitter --version` is unavailable.
+LazyVim requires Neovim 0.11.2 or newer with LuaJIT, and its syntax parsers use the Tree-sitter CLI and a C compiler. The development Mac Brewfile includes the CLI. Management Macs may need it separately to build new parsers. On Debian/Ubuntu, check `nvim --version` after the apt step. If your release ships an older version, install a compatible [upstream Neovim build](https://github.com/neovim/neovim/releases). Install the [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md) if `tree-sitter --version` is unavailable.
 
 ## Tools installed outside package managers
 
@@ -106,7 +108,7 @@ On an owned Mac or Linux machine, install selected tools explicitly from the rep
 ./tools/install.sh zoxide git-delta
 ```
 
-Run the second command only on Ubuntu. On other Linux distributions, run `./tools/install.sh zoxide` alone. The script checks the OS before installing anything and skips tools already on `PATH`, including Homebrew installations. Review the publishers' install instructions for [Rustup](https://rustup.rs/), [Starship](https://starship.rs/), [Bun](https://bun.sh/docs/installation), [Codex](https://learn.chatgpt.com/docs/codex/cli), [Claude Code](https://code.claude.com/docs/en/setup), and [Zoxide](https://github.com/ajeetdsouza/zoxide#installation) before running it. These tools install as your user. Ubuntu Delta is downloaded from the [latest release](https://github.com/dandavison/delta/releases) for the machine's Debian architecture and installed with `sudo apt-get install`; apt asks before making system changes. Linux needs `unzip` for Bun. The managed shells load `~/.cargo/bin`, `~/.local/bin`, and `~/.bun/bin`. Open a new shell after installation. The managed `~/.bunfig.toml` sets a seven-day minimum release age for Bun packages.
+Run the second command only on Ubuntu. On other Linux distributions, run `./tools/install.sh zoxide` alone. The script checks the OS before installing anything and skips tools already on `PATH`, including Homebrew installations. Review the publishers' install instructions for [Rustup](https://rustup.rs/), [Starship](https://starship.rs/), [Bun](https://bun.sh/docs/installation), [Codex](https://learn.chatgpt.com/docs/codex/cli), [Claude Code](https://code.claude.com/docs/en/setup), and [Zoxide](https://github.com/ajeetdsouza/zoxide#installation) before running it. These tools install as your user. Ubuntu Delta is downloaded from the [latest release](https://github.com/dandavison/delta/releases) for the machine's Debian architecture and installed with `sudo apt-get install`; apt asks before making system changes. Linux needs `unzip` for Bun. Outside management mode, the managed shells load `~/.cargo/bin`, `~/.local/bin`, and `~/.bun/bin`. Open a new shell after installation. The managed `~/.bunfig.toml` sets a seven-day minimum release age for Bun packages.
 
 For updates, keep using the original install channel: `rustup update` for Rust, `bun upgrade` for Bun, `claude update` for Claude Code, and the publisher installer again for Codex, Starship, and Zoxide. Delta can be updated by reinstalling its current Ubuntu `.deb`. If a tool was installed with Homebrew, update it with Homebrew instead. These tool installs and updates never run during `chezmoi apply` or `chezmoi update`.
 
@@ -126,7 +128,7 @@ chezmoi update
 - `~/.config/dotfiles/local.sh` is an optional, untracked shell hook sourced on owned machines. Keep it compatible with Bash and Zsh. The older `~/.zshlocals` hook still works in Zsh during migration.
 - The local `role` is `workstation` or `server`; the OS comes from chezmoi. Mac workstation-only files are selected by `.chezmoiignore`. For machine-specific nonsecret files that should travel through Git, add a narrowly scoped chezmoi template or ignore rule rather than hardcoding a home path into shared config. The role is stored locally in `~/.config/chezmoi/chezmoi.toml` under `[data]`. Edit that value, review `chezmoi diff`, then run `chezmoi apply` to change roles. Chezmoi does not delete files that become ignored; remove old Mac GUI config manually if you switch an existing workstation to `server`.
 
-The shared shell files live in `home/dot_config/dotfiles/shell`. `home/dot_zshrc` and `home/dot_bashrc` load them on owned machines.
+The shared shell files live in `home/dot_config/dotfiles/shell`. `home/dot_zshrc.tmpl` and `home/dot_bashrc.tmpl` load them on owned machines.
 
 TODO:
 - Check other existing dotfiles/config files

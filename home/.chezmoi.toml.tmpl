@@ -3,4 +3,5 @@
 {{- $gh_token_wrapper := index . "gh_token_wrapper" | default false -}}
 [data]
     role = {{ $role | quote }}
+    management = {{ index . "management" | default false }}
     gh_token_wrapper = {{ $gh_token_wrapper }}

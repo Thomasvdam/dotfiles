@@ -1,17 +1,21 @@
+{{- $management := and (eq .chezmoi.os "darwin") (eq (index . "role" | default "workstation") "workstation") (index . "management" | default false) -}}
 # Personal Zsh shell.
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export EDITOR=vi
 export LESS=-FRX
 export STARSHIP_CONFIG="$HOME/.starship.toml"
+{{ if not $management -}}
 export VOLTA_HOME="$HOME/.volta"
 export GOPATH="$HOME/.go"
-
+{{ end }}
 if [ -d "$HOME/.local/bin" ]; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
+{{ if not $management -}}
 if [ -d "$HOME/.bun/bin" ]; then
     export PATH="$HOME/.bun/bin:$PATH"
 fi
+{{ end -}}
 if [ "$(uname -s)" = Darwin ] && [ -d /opt/homebrew/bin ]; then
     export PATH="/opt/homebrew/bin:$PATH"
 fi
@@ -20,6 +24,7 @@ fi
 if [ "$(uname -s)" = Darwin ] && [ -s "$HOME/.config/dotfiles/gh-wrapper-enabled" ] && [ -x "$HOME/.config/dotfiles/bin/gh" ]; then
     export PATH="$HOME/.config/dotfiles/bin:$PATH"
 fi
+{{ if not $management -}}
 if [ -d "$VOLTA_HOME/bin" ]; then
     export PATH="$VOLTA_HOME/bin:$PATH"
 fi
@@ -29,6 +34,7 @@ fi
 if [ -f "$HOME/.cargo/env" ]; then
     . "$HOME/.cargo/env"
 fi
+{{ end -}}
 if tty >/dev/null 2>&1; then
     export GPG_TTY="$(tty)"
 fi
@@ -55,7 +61,7 @@ fi
 if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init zsh)"
 fi
-
+{{ if not $management }}
 if [ -s "$HOME/.bun/_bun" ]; then
     . "$HOME/.bun/_bun"
 fi
@@ -65,7 +71,7 @@ fi
 if [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]; then
     . "$HOME/google-cloud-sdk/completion.zsh.inc"
 fi
-
+{{ end }}
 # Keep the previous local hook working during migration.
 if [ -f "$HOME/.zshlocals" ]; then
     . "$HOME/.zshlocals"
