@@ -1,4 +1,5 @@
-{{- $management := and (eq .chezmoi.os "darwin") (eq (index . "role" | default "workstation") "workstation") (index . "management" | default false) -}}
+{{- $role := index . "role" | default (ternary "workstation" "server" (eq .chezmoi.os "darwin")) -}}
+{{- $management := and (eq .chezmoi.os "darwin") (eq $role "workstation") (index . "management" | default false) -}}
 # Personal Zsh shell.
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export EDITOR=vi
@@ -12,6 +13,11 @@ if [ -d "$HOME/.local/bin" ]; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
 {{ if not $management -}}
+{{ if eq $role "workstation" -}}
+if [ -d "$HOME/.blood/bin" ]; then
+    export PATH="$HOME/.blood/bin:$PATH"
+fi
+{{ end -}}
 if [ -d "$HOME/.bun/bin" ]; then
     export PATH="$HOME/.bun/bin:$PATH"
 fi

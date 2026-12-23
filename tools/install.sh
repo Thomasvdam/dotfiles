@@ -6,7 +6,7 @@ usage() {
     cat <<'EOF'
 Usage: tools/install.sh TOOL [TOOL ...]
 
-Tools: rustup starship bun codex claude zoxide git-delta
+Tools: rustup starship bun blood codex claude zoxide git-delta
        zoxide: Linux only; git-delta: Ubuntu only
 Already installed tools are skipped. Keep using their existing install channel for updates.
 EOF
@@ -25,7 +25,7 @@ is_ubuntu() {
 
 for tool in "$@"; do
     case $tool in
-        rustup|starship|bun|codex|claude) ;;
+        rustup|starship|bun|blood|codex|claude) ;;
         zoxide)
             if [ "$(uname -s)" != Linux ]; then
                 printf 'zoxide uses Homebrew on macOS; this installer is for Linux.\n' >&2
@@ -94,6 +94,15 @@ for tool in "$@"; do
             printf 'Installing bun from bun.com...\n'
             download https://bun.com/install
             bash "$install_temp_dir/installer"
+            ;;
+        blood)
+            if command -v blood >/dev/null 2>&1 || [ -x "$HOME/.blood/bin/blood" ]; then
+                printf 'blood is already installed; skipping.\n'
+                continue
+            fi
+            printf 'Installing Blood from anomalyco/blood...\n'
+            download https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh
+            sh "$install_temp_dir/installer"
             ;;
         codex)
             if command -v codex >/dev/null 2>&1 || [ -x "$HOME/.local/bin/codex" ]; then
